@@ -24,6 +24,12 @@
     </nav>
     <div class="container py-4">
         <h1 class="text-center mb-4" style="font-size:2rem;">My Uploads</h1>
+        <!-- Upload Button and File Input -->
+        <div class="mb-3 d-flex justify-content-center align-items-center gap-2">
+            <input type="text" id="docLabel" class="form-control w-25" placeholder="Enter label">
+            <input type="file" id="docFile" class="form-control w-25">
+            <button class="btn btn-primary" id="uploadBtn">Upload</button>
+        </div>
         <table class="table table-bordered">
             <thead class="table-light" style="height:40px;">
                 <tr>
@@ -34,31 +40,6 @@
             </thead>
             <tbody id="docsTableBody">
                 <!-- Document rows will be inserted here -->
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
             </tbody>
         </table>
         <h2 class="text-center mb-2">Shared Uploads</h2>
@@ -67,36 +48,11 @@
                 <tr>
                     <th>Label</th>
                     <th>File Name</th>
-                    <th>Action</th>
+                    <th>Shared With</th>
                 </tr>
             </thead>
             <tbody id="sharedDocsTableBody">
                 <!-- Shared document rows will be inserted here -->
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
-                <tr style="height:30px;">
-                    <td></td>
-                    <td></td>
-                    <td></td>
-                </tr>
             </tbody>
         </table>
     </div>
@@ -106,6 +62,155 @@
             document.querySelectorAll('.btn-group .btn').forEach(btn => btn.classList.remove('active'));
             document.getElementById("btnMD").classList.add("active");
         };
+
+        // Store uploaded files in memory and localStorage
+        let uploadedDocs = [];
+        let sharedDocs = [];
+
+        // Load uploadedDocs from localStorage if available
+        if (localStorage.getItem('uploadedDocs')) {
+            uploadedDocs = JSON.parse(localStorage.getItem('uploadedDocs'));
+        }
+
+        // Load sharedDocs from localStorage if available
+        if (localStorage.getItem('sharedDocs')) {
+            sharedDocs = JSON.parse(localStorage.getItem('sharedDocs'));
+        }
+
+        // Load users from localStorage (if available)
+        let users = [];
+        if (localStorage.getItem('usersLocastorage')) {
+            users = JSON.parse(localStorage.getItem('usersLocastorage'));
+        } else {
+            // Example users if localStorage is empty
+            users = [
+                { username: "alice", email: "alice@example.com" },
+                { username: "bob", email: "bob@example.com" },
+                { username: "charlie", email: "charlie@example.com" }
+            ];
+            localStorage.setItem('users', JSON.stringify(usersLocastorage));
+        }
+
+        // Handle upload button click
+        document.getElementById('uploadBtn').onclick = function () {
+            const labelInput = document.getElementById('docLabel');
+            const label = labelInput.value.trim();
+            const fileInput = document.getElementById('docFile');
+            const file = fileInput.files[0];
+
+            if (!label || !file) {
+                alert('Please enter a label and select a file.');
+                return;
+            }
+
+            // Store file info in memory
+            uploadedDocs.push({ label: label, fileName: file.name });
+
+            // Save to localStorage
+            localStorage.setItem('uploadedDocs', JSON.stringify(uploadedDocs));
+
+            // Update table
+            renderDocsTable();
+
+            // Clear inputs
+            labelInput.value = '';
+            fileInput.value = '';
+        };
+
+        // Render uploaded documents in table
+        function renderDocsTable() {
+            const tbody = document.getElementById('docsTableBody');
+            tbody.innerHTML = '';
+            uploadedDocs.forEach((doc, idx) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${doc.label}</td>
+                    <td>${doc.fileName}</td>
+                    <td>
+                        <button class="btn btn-warning btn-sm me-1" onclick="editDoc(${idx})">Edit</button>
+                        <button class="btn btn-danger btn-sm me-1" onclick="deleteDoc(${idx})">Delete</button>
+                        <button class="btn btn-info btn-sm" onclick="shareDoc(${idx})">Share</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Render shared documents in table
+        function renderSharedDocsTable() {
+            const tbody = document.getElementById('sharedDocsTableBody');
+            tbody.innerHTML = '';
+            sharedDocs.forEach((doc) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${doc.label}</td>
+                    <td>${doc.fileName}</td>
+                    <td>${doc.sharedWith}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Edit document label
+        window.editDoc = function(idx) {
+            const newLabel = prompt("Edit label:", uploadedDocs[idx].label);
+            if (newLabel !== null && newLabel.trim() !== "") {
+                uploadedDocs[idx].label = newLabel.trim();
+                localStorage.setItem('uploadedDocs', JSON.stringify(uploadedDocs));
+                renderDocsTable();
+            }
+        }
+
+        // Share document
+        window.shareDoc = function(idx) {
+            let usersFromStorage = [];
+            if (localStorage.getItem('usersLocastorage')) {
+                usersFromStorage = JSON.parse(localStorage.getItem('usersLocastorage'));
+            } else {
+                alert("No users found in localStorage.");
+                return;
+            }
+
+            let userOptions = "Select a user to share with by entering the number:\n";
+            usersFromStorage.forEach((user, i) => {
+                let username = user.FullName ? user.FullName : "Unknown";
+                let email = user.email ? user.email : "Unknown";
+                userOptions += `${i + 1}: ${username} (${email})\n`;
+            });
+
+            let selection = prompt(userOptions);
+
+            const selectedIdx = parseInt(selection, 10) - 1;
+            if (!isNaN(selectedIdx) && selectedIdx >= 0 && selectedIdx < usersFromStorage.length) {
+                const selectedUser = usersFromStorage[selectedIdx];
+                let username = selectedUser.FullName ? selectedUser.FullName : "Unknown";
+                let email = selectedUser.email ? selectedUser.email : "Unknown";
+                sharedDocs.push({
+                    label: uploadedDocs[idx].label,
+                    fileName: uploadedDocs[idx].fileName,
+                    sharedWith: `${username} (${email})`
+                });
+                localStorage.setItem('sharedDocs', JSON.stringify(sharedDocs));
+                renderSharedDocsTable();
+                alert(`Shared "${uploadedDocs[idx].fileName}" with label "${uploadedDocs[idx].label}" to "${username} (${email})"`);
+            } else {
+                alert("Invalid selection. Please enter a valid user number.");
+            }
+        }
+
+        // Delete document from memory and update table
+        window.deleteDoc = function(idx) {
+            const confirmDelete = confirm(`Are you sure you want to delete "${uploadedDocs[idx].fileName}"?`);
+            if (confirmDelete) {
+                uploadedDocs.splice(idx, 1);
+                localStorage.setItem('uploadedDocs', JSON.stringify(uploadedDocs));
+                renderDocsTable();
+            }
+        };
+
+        // Initial table render on page load
+        renderDocsTable();
+        renderSharedDocsTable();
     </script>
 </body>
 
