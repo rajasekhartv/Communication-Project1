@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.js"></script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center justify-content-center w-100">
+                <div class="btn-group w-100" role="group" aria-label="Navigation">
+                    <a class="btn btn-outline-primary w-25" href="./GroupChat.html" id="btnGC">Group Chat</a>
+                    <a class="btn btn-outline-primary w-25" href="./ManageUsers.html" id="btnMU">Manage Users</a>
+                    <a class="btn btn-outline-primary w-25" href="./ManageDocs.html" id="btnMD">Manage Documents</a>
+                    <a class="btn btn-outline-danger w-25" href="./Welcome.html" id="btnLO">LogOut</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <H1>Users</H1>
+    <div class="container mt-4">
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Name</th>
+                    <th>User Email ID</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="usersTableBody">
+                <!-- User rows will be inserted here -->
+            </tbody>
+        </table>
+    </div>
+    <script>
+        // Load users and display them in the table
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('usersLocastorage') || '[]');
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = '';
+            users.forEach((user, idx) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${user.FullName ? user.FullName : ''}</td>
+                    <td>${user.email ? user.email : ''}</td>
+                    <td>
+                        <a href="#" class="text-warning me-3" onclick="editUser(${idx}); return false;">Edit</a>
+                        <a href="#" class="text-danger" onclick="deleteUser(${idx}); return false;">Delete</a>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteUser(index) {
+            const users = JSON.parse(localStorage.getItem('usersLocastorage') || '[]');
+            const fullName = users[index]?.FullName || "this user";
+            if (confirm(`Are you sure you want to delete ${fullName}?`)) {
+                users.splice(index, 1);
+                localStorage.setItem('usersLocastorage', JSON.stringify(users));
+                loadUsers();
+            }
+        }
+
+        function editUser(index) {
+            localStorage.setItem("selectedUserIndex", index);
+            window.location.href = "./EditUserInformation.html?index=" + index;
+
+        }
+
+        // Highlight active navigation button
+        window.onload = function () {
+            loadUsers();
+            const path = window.location.pathname;
+            if (path.includes("GC.html")) {
+                document.getElementById("btnGC").classList.add("active");
+            } else if (path.includes("ManageUsers.html")) {
+                document.getElementById("btnMU").classList.add("active");
+            } else if (path.includes("MD.html")) {
+                document.getElementById("btnMD").classList.add("active");
+            } else if (path.includes("LO.html")) {
+                document.getElementById("btnLO").classList.add("active");
+            }
+        };
+    </script>
+
+
+</body>
+
+</html>

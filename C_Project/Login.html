@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Page</title>
+    <script>
+        function validate() {
+            let email = document.getElementById("email").value;
+            let password = document.getElementById("password").value;
+
+            if (email === "") {
+                alert("Please enter email id");
+                return false;
+            } else if (password === "") {
+                alert("Please enter password");
+                return false;
+            }
+
+            // Get stored credentials from localStorage
+            let storedEmail = localStorage.getItem("usersLocastorage") ? JSON.parse(localStorage.getItem("usersLocastorage")).find(user => user.email === email)?.email : null;
+            let storedPassword = localStorage.getItem("usersLocastorage") ? JSON.parse(localStorage.getItem("usersLocastorage")).find(user => user.email === email)?.password : null;
+
+            if (email !== storedEmail || password !== storedPassword) {
+                alert("Invalid email or password");
+                return false;
+            }
+
+            // Save logged-in user email to localStorage
+            localStorage.setItem("loggedInUserEmail", email);
+
+            return true;
+        }
+    </script>
+</head>
+
+<body style="display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0;">
+    <div
+        style="width: 350px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-radius: 8px; background: #fff;">
+        <h1 style="text-align: center;">Login</h1>
+        <form action="./LoginSuccessful.html" method="get" onsubmit="return validate()">
+            <div style="margin-bottom: 16px;">
+                <label for="email">Email</label><br>
+                <input type="email" placeholder="Enter your email" name="email" id="email"
+                    style="width: 100%; padding: 8px;">
+            </div>
+            <div style="margin-bottom: 16px;">
+                <label for="password">Password</label><br>
+                <input type="password" placeholder="Enter your password" name="password" id="password"
+                    style="width: 100%; padding: 8px;">
+            </div>
+            <button
+                style="width: 100%; padding: 10px; background: #007bff; color: #fff; border: none; border-radius: 4px;">Login</button>
+        </form>
+    </div>
+</body>
+
+</html>

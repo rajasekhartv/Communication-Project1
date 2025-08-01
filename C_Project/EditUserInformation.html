@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit user information</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.js"></script>
+    <script>
+        function validate() {
+            let FullName = document.getElementById("FullName").value.trim();
+            let email = document.getElementById("email").value.trim();
+
+            if (FullName === "") {
+                alert("Please enter full name");
+                return false;
+            }
+            if (email === "") {
+                alert("Please enter email id");
+                return false;
+            }
+
+            // Get users from localStorage
+            let users = JSON.parse(localStorage.getItem("usersLocastorage")) || [];
+            // Get selected user index
+            let selectedIndex = parseInt(localStorage.getItem("selectedUserIndex"), 10);
+
+            if (!isNaN(selectedIndex) && users[selectedIndex]) {
+                users[selectedIndex].FullName = FullName;
+                users[selectedIndex].email = email;
+                localStorage.setItem("usersLocastorage", JSON.stringify(users));
+            } else {
+                alert("User not found or index invalid.");
+                return false;
+            }
+
+            return true;
+        }
+    </script>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <div class="d-flex align-items-center justify-content-center w-100">
+                <div class="btn-group w-100" role="group" aria-label="Navigation">
+                    <a class="btn btn-outline-primary w-25" href="./GroupChat.html">Group Chat</a>
+                    <a class="btn btn-outline-primary w-25" href="./ManageUsers.html">Manage Users</a>
+                    <a class="btn btn-outline-primary w-25" href="./ManageDocs.html">Manage Documents</a>
+                    <a class="btn btn-outline-danger w-25" href="./Welcome.html">LogOut</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    <div class="d-flex justify-content-center align-items-center" style="height: 90vh;">
+        <div
+            style="width: 350px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-radius: 8px; background: #fff;">
+            <h1 style="text-align: center;">Edit User Information</h1>
+            <p>
+                <strong>selected User:</strong>
+                <span id="currentFullName"></span>
+            </p>
+            <script>
+                // Display selected user's FullName
+                window.onload = function () {
+                    let users = JSON.parse(localStorage.getItem("usersLocastorage")) || [];
+                    let selectedIndex = parseInt(localStorage.getItem("selectedUserIndex"), 10);
+                    if (!isNaN(selectedIndex) && users[selectedIndex]) {
+                        document.getElementById("currentFullName").textContent = users[selectedIndex].FullName || "(not set)";
+                    } else {
+                        document.getElementById("currentFullName").textContent = "(user not found)";
+                    }
+                };
+            </script>
+            <form action="./ManageUsers.html" method="get" onsubmit="return validate()">
+                <div style="margin-bottom: 16px;">
+                    <label for="FullName">Full Name</label><br>
+                    <input type="text" placeholder="Enter your full name" name="FullName" id="FullName"
+                        style="width: 100%; padding: 8px;">
+                </div>
+                <div style="margin-bottom: 16px;">
+                    <label for="email">Email</label><br>
+                    <input type="email" placeholder="Enter your email" name="email" id="email"
+                        style="width: 100%; padding: 8px;">
+                </div>
+                <button
+                    style="width: 100%; padding: 10px; background: #007bff; color: #fff; border: none; border-radius: 4px;">Save</button>
+            </form>
+        </div>
+    </div>
+</body>
+
+</html>
